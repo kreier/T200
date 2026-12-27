@@ -1,5 +1,5 @@
 /**
- *  Recieve the BLE signal from an iOS device, running GoBLE
+ *  Receive the BLE signal from an iOS device, running GoBLE
  * 
  *  GoBLE - Bluetooth 4.0 Controller
  *  https://itunes.apple.com/us/app/goble-bluetooth-4-0-controller/id950937437
@@ -64,23 +64,32 @@ class MyServerCallbacks: public BLEServerCallbacks {
 
 class MyCallbacks: public BLECharacteristicCallbacks {
     void onWrite(BLECharacteristic *pCharacteristic) {
-      std::string rxValue = pCharacteristic->getValue();
+      auto rxValue = pCharacteristic->getValue();
+      const size_t len = rxValue.length();
 
-      if (rxValue.length() > 0) {
+      if (len >= 7) {
+        const size_t buttonCount = static_cast<uint8_t>(rxValue[3]);
+        if (len < 5 + buttonCount + 2) {
+          return;
+        }
 
         // store values in buttonState[]
         for (int i = 0; i < 7; i++) buttonState[i] = 0;
-        for (int i = 0; i < rxValue[3]; i++) buttonState[rxValue[i + 5]] = 1;
+        for (size_t i = 0; i < buttonCount; i++) {
+          const uint8_t btn = static_cast<uint8_t>(rxValue[i + 5]);
+          if (btn < 7) {
+            buttonState[btn] = 1;
+          }
+        }
         // store values in joystickX and joystickY from 0 to 255
-        int i = rxValue[3];
-        joystickX = rxValue[i + 5];
-        joystickY = rxValue[i + 6];
-        i = 0;
-        if (buttonState[1] > 0) i = 1; // forward
-        if (buttonState[2] > 0) i = 2; // right
-        if (buttonState[3] > 0) i = 3; // backward
-        if (buttonState[4] > 0) i = 4; // left
-        MotorDrive(i);
+        joystickX = static_cast<uint8_t>(rxValue[buttonCount + 5]);
+        joystickY = static_cast<uint8_t>(rxValue[buttonCount + 6]);
+        int cmd = 0;
+        if (buttonState[1] > 0) cmd = 1; // forward
+        if (buttonState[2] > 0) cmd = 2; // right
+        if (buttonState[3] > 0) cmd = 3; // backward
+        if (buttonState[4] > 0) cmd = 4; // left
+        MotorDrive(cmd);
       }
    }
 };
@@ -99,7 +108,7 @@ void setup() {
   // Create the BLE Service
   BLEService *pService = pServer->createService(SERVICE_UUID);
 
-  BLECharacteristic * SerialCharacteristic = pService->createCharacteristic(
+  SerialCharacteristic = pService->createCharacteristic(
                     SERIALPORT_UUID,
                     BLECharacteristic::PROPERTY_READ   |
                     BLECharacteristic::PROPERTY_WRITE  |

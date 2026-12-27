@@ -1,6 +1,9 @@
 # T200 - ESP32 based robots
 
-This robot car uses the ESP32 to control its actions. The hardware setup is similar, but the upgrades come in software. This is an upgrade from the Arduino Uno powered [T100](https://github.com/kreier/T100). Now WiFi and Bluetooth are build in. And way more storage for our programs.
+![GitHub Release](https://img.shields.io/github/v/release/kreier/T200)
+![GitHub License](https://img.shields.io/github/license/kreier/T200)
+
+This robot car uses the ESP32 to control its actions. The hardware setup is similar, but the upgrades come in software. This is an upgrade from the Arduino Uno powered [T100](https://github.com/kreier/T100). Now WiFi and Bluetooth are built in, with significantly more memory and flash storage for programs.
 
 ![Robot](T200-20191119.jpg)
 
@@ -12,44 +15,48 @@ All materials were ordered at [CỬA HÀNG IC ĐÂY RỒI](https://icdayroi.com/
 2. [Kít RF thu phát Wifi BLE ESP32](https://icdayroi.com/kit-rf-thu-phat-wifi-ble-esp32-nodemcu-luanode32) 180.000₫
 3. [Mạch điều khiển động cơ DC DRV8833](https://icdayroi.com/mach-dieu-khien-dong-co-dc-drv8833) 20.000₫ motor driver
 4. [Đế test board, bread board 85x55mm](https://icdayroi.com/de-test-board-bread-board-85x55mm) 15.000₫
-5. [jumper wires](https://icdayroi.com/bo-day-cam-test-board-65-soi) 19.000₫
-6. [Đồng hồ đo Vôn (Volt) 3.5-30V](https://icdayroi.com/dong-ho-do-von-volt-3-5-30v) 22.000 ₫
+5. [Jumper wires](https://icdayroi.com/bo-day-cam-test-board-65-soi) 19.000₫
+6. [Đồng hồ đo Vôn (Volt) 3.5-30V](https://icdayroi.com/dong-ho-do-von-volt-3-5-30v) 22.000₫
 
-This requires 324.000₫ or $14 USD. For higher speed and the use of PWM capabilities it is recommended to upgrade the powersource:
+This requires 324.000₫ or ~$14 USD. For higher speed and the use of PWM capabilities it is recommended to upgrade the power source:
 
-7. [Pin Cell 18650 4200mAh 3.7V](https://icdayroi.com/pin-cell-18650-4200mah-3-7v) 2x 35.000 ₫
-8. [Hộp đế pin 18650 loại 2 cell](https://icdayroi.com/hop-de-pin-18650-loai-2-cell) 7.000 ₫
+7. [Pin Cell 18650 4200mAh 3.7V](https://icdayroi.com/pin-cell-18650-4200mah-3-7v) 2x 35.000₫
+8. [Hộp đế pin 18650 loại 2 cell](https://icdayroi.com/hop-de-pin-18650-loai-2-cell) 7.000₫
 
-The initial setup is wired the following:
+## Wiring
 
-Here is the image from Fritzing missing ...
+The ESP32 drives the two DC motors through the **DRV8833** dual H-bridge motor driver:
+
+| ESP32 Pin | Function | Connected To |
+| --- | --- | --- |
+| `GPIO 2` | Built-in status LED | Onboard LED (blinks fast when advertising, slow when connected) |
+| `GPIO 16` | Motor A1 (`IN1`) | DRV8833 `IN1` (left motor) |
+| `GPIO 17` | Motor A2 (`IN2`) | DRV8833 `IN2` (left motor) |
+| `GPIO 18` | Motor B1 (`IN3`) | DRV8833 `IN3` (right motor) |
+| `GPIO 19` | Motor B2 (`IN4`) | DRV8833 `IN4` (right motor) |
+| `GND` | Common ground | DRV8833 `GND` and battery `-` |
 
 ## Building steps
 
-* Assemble the robot
-* Connect the motors to M1 and M4 on the L293D shield
-* Add the AFMotor.h motor library (library/AFMotor.zip) in the Arduino IDE
-* Upload the program [T100.ino](T100.ino) to your Arduino Uno
-* Install the software [Arduino Bluetooth Controller](https://play.google.com/store/apps/details?id=com.satech.arduinocontroller) to your Android phone
-* Connect to the bluetooth module of the robot
-* Configure the keys of the remote the following:
+1. Assemble the robot chassis and mount the two DC motors.
+2. Wire the ESP32 (`GPIO 16, 17, 18, 19`) to the DRV8833 motor driver inputs and connect the motors to the DRV8833 outputs.
+3. Open one of the sketches from the [repository](https://github.com/kreier/T200) in the Arduino IDE (with the **ESP32** board package installed; compatible with both `arduino-esp32` 2.x and 3.x):
+   - [`T200_BLE_basic/T200_BLE_basic.ino`](https://github.com/kreier/T200/blob/master/T200_BLE_basic/T200_BLE_basic.ino)
+   - [`T200_BLE_PWM/T200_BLE_PWM.ino`](https://github.com/kreier/T200/blob/master/T200_BLE_PWM/T200_BLE_PWM.ino)
+4. Select your ESP32 board (for example, **DOIT ESP32 DEVKIT V1**) and upload the sketch.
+5. Install [GoBLE – Bluetooth 4.0 Controller](https://apps.apple.com/us/app/goble-bluetooth-4-0-controller/id950937437) on an iOS device.
+6. Open GoBLE and connect to **`T200 BLE basic`** or **`T200 BLE PWM`**.
 
 ## Software
 
-### T200 basic
-
-Here the robot just blinks with the LED, attached to pin 2, and drives the motors forward and backward. The motor controller is connected to pins 16, 17, 18 and 19.
-
-### T200 BT
-
-The robot can be controlled, using Bluetooth 2.0 with the software ... steps follow, straigt forward.
-
 ### T200 BLE basic
 
-Using the software ... the arrow keys forward and backward.
+[`T200_BLE_basic/`](https://github.com/kreier/T200/tree/master/T200_BLE_basic) — Digital directional control over Bluetooth Low Energy using the GoBLE directional buttons (`1` forward, `2` right, `3` backward, `4` left).
 
 ### T200 BLE PWM
 
-Now we make use of the analog controller stick and its 255 values to drive the motors with PWM.
+[`T200_BLE_PWM/`](https://github.com/kreier/T200/tree/master/T200_BLE_PWM) — Proportional motor speed control over BLE using the GoBLE analog joystick (`0`–`255`) mapped to 8-bit, 22 kHz hardware PWM on `GPIO 16`–`19`. Confirmed working with the **DOIT ESP32 DEVKIT V1**.
 
-Details, instructions and pictures can be found in the [Wiki](https://github.com/kreier/T200/wiki). 
+> **Note:** Earlier planned milestones (`T200 basic` without Bluetooth and `T200 BT` for classic Bluetooth 2.0) are not included in this repository; development moved directly to BLE with GoBLE.
+
+Details, instructions, and pictures can be found in the [Wiki](https://github.com/kreier/T200/wiki).

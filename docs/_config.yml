@@ -1,2 +1,3 @@
+title: T200 - ESP32 based robots
+description: ESP32 robot car controlled via Bluetooth Low Energy (GoBLE) and DRV8833 motor driver
 theme: jekyll-theme-cayman
-google_analytics: [UA-126581035-2]

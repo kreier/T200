@@ -1,5 +1,5 @@
 /**
- *  Recieve the BLE signal from an iOS device, running GoBLE
+ *  Receive the BLE signal from an iOS device, running GoBLE
  * 
  *  GoBLE - Bluetooth 4.0 Controller
  *  https://itunes.apple.com/us/app/goble-bluetooth-4-0-controller/id950937437
@@ -39,10 +39,17 @@ int joystickX, joystickY;
 int buttonState[7];        // skip zero and confusion, button 3 = buttonState[3]
 
 void MotorDrive(int A, int B) { // A left, B right, positive forward, negative backward
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWrite(motorA1, constrain(-2 * A, 0, 255));
+  ledcWrite(motorA2, constrain( 2 * A, 0, 255));
+  ledcWrite(motorB1, constrain(-2 * B, 0, 255));
+  ledcWrite(motorB2, constrain( 2 * B, 0, 255));
+#else
   ledcWrite(A1Channel, constrain(-2 * A, 0, 255));
   ledcWrite(A2Channel, constrain( 2 * A, 0, 255));
   ledcWrite(B1Channel, constrain(-2 * B, 0, 255));
   ledcWrite(B2Channel, constrain( 2 * B, 0, 255));
+#endif
   Serial.print("Pin 16 - 19: ");
   Serial.print(constrain(-2 * A, 0, 255));
   Serial.print("  ");
@@ -66,17 +73,26 @@ class MyServerCallbacks: public BLEServerCallbacks {
 
 class MyCallbacks: public BLECharacteristicCallbacks {
     void onWrite(BLECharacteristic *pCharacteristic) {
-      std::string rxValue = pCharacteristic->getValue();
+      auto rxValue = pCharacteristic->getValue();
+      const size_t len = rxValue.length();
 
-      if (rxValue.length() > 0) {
+      if (len >= 7) {
+        const size_t buttonCount = static_cast<uint8_t>(rxValue[3]);
+        if (len < 5 + buttonCount + 2) {
+          return;
+        }
 
         // store values in buttonState[]
         for (int i = 0; i < 7; i++) buttonState[i] = 0;
-        for (int i = 0; i < rxValue[3]; i++) buttonState[rxValue[i + 5]] = 1;
+        for (size_t i = 0; i < buttonCount; i++) {
+          const uint8_t btn = static_cast<uint8_t>(rxValue[i + 5]);
+          if (btn < 7) {
+            buttonState[btn] = 1;
+          }
+        }
         // store values in joystickX and joystickY from 0 to 255
-        int i = rxValue[3];
-        joystickX = rxValue[i + 5];
-        joystickY = rxValue[i + 6];
+        joystickX = static_cast<uint8_t>(rxValue[buttonCount + 5]);
+        joystickY = static_cast<uint8_t>(rxValue[buttonCount + 6]);
         MotorDrive((joystickX - 128) - (joystickY - 128), (joystickX - 128) + (joystickY - 128));
       }
    }
@@ -90,16 +106,23 @@ void setup() {
   pinMode(motorB2, OUTPUT);
 
   // Configure PWM with LED PWM functionalities
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttach(motorA1, freq, resolution);
+  ledcAttach(motorA2, freq, resolution);
+  ledcAttach(motorB1, freq, resolution);
+  ledcAttach(motorB2, freq, resolution);
+#else
   ledcSetup(A1Channel, freq, resolution);
   ledcSetup(A2Channel, freq, resolution);
   ledcSetup(B1Channel, freq, resolution);
   ledcSetup(B2Channel, freq, resolution);
-  
+
   // attach the channel to the pins
   ledcAttachPin(motorA1, A1Channel);
   ledcAttachPin(motorA2, A2Channel);
   ledcAttachPin(motorB1, B1Channel);
   ledcAttachPin(motorB2, B2Channel);
+#endif
     
   // Create the BLE Device  
   BLEDevice::init("T200 BLE PWM");
@@ -109,7 +132,7 @@ void setup() {
   // Create the BLE Service
   BLEService *pService = pServer->createService(SERVICE_UUID);
 
-  BLECharacteristic * SerialCharacteristic = pService->createCharacteristic(
+  SerialCharacteristic = pService->createCharacteristic(
                     SERIALPORT_UUID,
                     BLECharacteristic::PROPERTY_READ   |
                     BLECharacteristic::PROPERTY_WRITE  |
