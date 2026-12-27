@@ -1,0 +1,40 @@
+# Arduino IDE / build artifacts
+build/
+*.hex
+*.elf
+*.bin
+*.map
+*.o
+*.a
+*.d
+*.eep
+*.lss
+*.sym
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Jekyll / GitHub Pages local builds
+_site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+vendor/
+Gemfile.lock
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini

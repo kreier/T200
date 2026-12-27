@@ -1,5 +1,6 @@
 # T200 - ESP32 based robots
 
+![GitHub Release](https://img.shields.io/github/v/release/kreier/T200)
 ![GitHub License](https://img.shields.io/github/license/kreier/T200)
 
 This robot car uses the ESP32 to control its actions. The hardware setup is similar, but the upgrades come in software. This is an upgrade from the Arduino Uno powered [T100](https://github.com/kreier/T100). Now WiFi and Bluetooth are build in. And way more storage for our programs.
