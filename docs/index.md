@@ -44,7 +44,7 @@ The ESP32 drives the two DC motors through the **DRV8833** dual H-bridge motor d
    - [`T200_BLE_basic/T200_BLE_basic.ino`](https://github.com/kreier/T200/blob/master/T200_BLE_basic/T200_BLE_basic.ino)
    - [`T200_BLE_PWM/T200_BLE_PWM.ino`](https://github.com/kreier/T200/blob/master/T200_BLE_PWM/T200_BLE_PWM.ino)
 4. Select your ESP32 board (for example, **DOIT ESP32 DEVKIT V1**) and upload the sketch.
-5. Install [GoBLE – Bluetooth 4.0 Controller](https://apps.apple.com/us/app/goble-bluetooth-4-0-controller/id950937437) on an iOS device.
+5. Install the legacy [GoBLE – Bluetooth 4.0 Controller](https://apps.apple.com/us/app/goble-bluetooth-4-0-controller/id950937437) app on an iOS device (see the [GoBLE protocol reference](protocol.md) for status and alternatives).
 6. Open GoBLE and connect to **`T200 BLE basic`** or **`T200 BLE PWM`**.
 
 ## Software
@@ -56,6 +56,10 @@ The ESP32 drives the two DC motors through the **DRV8833** dual H-bridge motor d
 ### T200 BLE PWM
 
 [`T200_BLE_PWM/`](https://github.com/kreier/T200/tree/master/T200_BLE_PWM) — Proportional motor speed control over BLE using the GoBLE analog joystick (`0`–`255`) mapped to 8-bit, 22 kHz hardware PWM on `GPIO 16`–`19`. Confirmed working with the **DOIT ESP32 DEVKIT V1**.
+
+### Protocol Documentation
+
+See [GoBLE BLE Protocol Reference](protocol.md) for the reverse-engineered GoBLE BLE UUIDs, packet format, button IDs, and modern controller alternatives.
 
 > **Note:** Earlier planned milestones (`T200 basic` without Bluetooth and `T200 BT` for classic Bluetooth 2.0) are not included in this repository; development moved directly to BLE with GoBLE.
 
