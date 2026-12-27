@@ -15,5 +15,5 @@ jobs:
   pages:
     uses: kreier/status-api/.github/workflows/legacy-pages-with-status.yml@main
     with:
-      source_path: 'docs'
+      source_path: '.'
       use_jekyll: true
